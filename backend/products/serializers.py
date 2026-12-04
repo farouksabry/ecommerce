@@ -1,5 +1,10 @@
 from rest_framework import serializers
-from .models import Product, Store, ProductImage
+from .models import Product, Store, ProductImage, Brand
+
+class BrandSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Brand
+        fields = ["id", "name"]
 
 class ProductImageSerializer(serializers.ModelSerializer):
     class Meta:
@@ -9,12 +14,13 @@ class ProductImageSerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     stock = serializers.IntegerField(write_only=True)
     store = serializers.PrimaryKeyRelatedField(queryset=Store.objects.all())
+    brand = BrandSerializer()
     images = serializers.ListField(child=serializers.ImageField(), allow_empty=True, max_length=10, write_only=True, required=False)
     product_images = ProductImageSerializer(source="images", many=True, read_only=True)
 
     class Meta:
         model = Product
-        fields = ["id", "name", "description", "price", "store", "in_stock", "stock", "images", "product_images"]
+        fields = ["id", "name", "description", "price", "store", "in_stock", "stock", "images", "product_images", "brand"]
         read_only_fields = ["in_stock"]
 
     def __init__(self, *args, **kwargs):

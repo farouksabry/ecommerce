@@ -1,9 +1,23 @@
 from rest_framework import status, viewsets
+from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated, AllowAny
 from rest_framework.decorators import action
+from django_countries import countries
 from .serializers import RegisterUserSerializer, UserSerializer, ChangePasswordSerializer
 from .models import User
+
+class ListCountries(APIView):
+    def get(self, request, format=None):
+        data = [
+            {
+                "code": code,
+                "name": name
+            }
+            
+            for code, name in countries
+        ]
+        return Response(data)
 
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
@@ -17,6 +31,8 @@ class UserViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action == "list":
             permission_classes = [IsAdminUser]
+        elif self.action == "create":
+            permission_classes = [AllowAny]
         else:
             permission_classes =  [IsAuthenticated]
             
